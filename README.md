@@ -22,7 +22,7 @@ Textbook descriptions of CPU scheduling are easy to read and hard to *feel*. Thi
 - **how well** the algorithm performed (average waiting & turnaround time),
 - **why** — via a per-process breakdown you can trace by hand.
 
-It runs entirely client-side: no server, no build step, no installs. Open `index.html` and start experimenting.
+It runs entirely client-side: no server, no build step, no installs. Open `os_resource_allocation_simulator.html` and start experimenting.
 
 ---
 
@@ -58,13 +58,13 @@ It runs entirely client-side: no server, no build step, no installs. Open `index
 
 > Replace these placeholders with your own screenshots (e.g. in a `/screenshots` folder).
 
-| Process Input | FCFS Output |
+| FCFS Output | SJF Output |
 |:---:|:---:|
-| ![Input](screenshots/input.png) | ![FCFS](screenshots/fcfs.png) |
+| ![Input](screenshots/1.png) | ![FCFS](screenshots/2.png) |
 
 | Priority Output | Round Robin Output |
 |:---:|:---:|
-| ![Priority](screenshots/priority.png) | ![Round Robin](screenshots/rr.png) |
+| ![Priority](screenshots/3.png) | ![Round Robin](screenshots/4.png) |
 
 ---
 
