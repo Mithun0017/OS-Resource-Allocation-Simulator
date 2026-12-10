@@ -157,6 +157,7 @@ Waiting Time    = Turnaround Time − Burst Time
 
 ```
 os-resource-allocation-simulator/
+├── docs/Project_Report.pdf
 ├── os_resource_allocation_simulator.html        # UI, styles, and simulation logic (single file)
 ├── screenshots/      # Images used in this README
 └── README.md
