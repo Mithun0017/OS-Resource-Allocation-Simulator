@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>OS Resource Allocation Simulator</title>
+
+<style>
+
+*{
+
+margin: 0;
+
+padding: 0;
+
+box-sizing: border-box;
+
+}
+
+body {
+
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+
+color: #fff;
+
+padding: 20px;
+
+min-height: 100vh;
+
+}
+
+.container {
+
+max-width: 1200px;
+
+margin: 0 auto;
+
+}
+
+.header {
+
+text-align: center;
+
+margin-bottom: 30px;
+
+padding: 20px;
+
+background: rgba(255, 255, 255, 0.1);
+
+border-radius: 10px;
+
+backdrop-filter: blur(10px);
+
+}
+
+.header h1 {
+
+font-size: 2.5em;
+
+margin-bottom: 10px;
+
+}
+
+.controls {
+
+background: rgba(255, 255, 255, 0.1);
+
+padding: 20px;
+
+border-radius: 10px;
+
+margin-bottom: 20px;
+
+backdrop-filter: blur(10px);
+
+}
+
+.control-group {
+
+margin-bottom: 15px;
+
+}
+
+.control-group label {
+
+display: block;
+
+margin-bottom: 5px;
+
+font-weight: bold;
+
+}
+
+.control-group select,
+
+.control-group input {
+
+width: 200px;
+
+padding: 10px;
+
+border: none;
+
+border-radius: 5px;
+
+font-size: 14px;
+
+}
+
+.buttons {
+
+display: flex;
+
+gap: 10px;
+
+flex-wrap: wrap;
+
+}
+
+button {
+
+padding: 12px 24px;
+
+border: none;
+
+border-radius: 5px;
+
+font-size: 16px;
+
+cursor: pointer;
+
+font-weight: bold;
+
+transition: all 0.3s;
+
+}
+
+.btn-primary {
+
+background: #4CAF50;
+
+color: white;
+
+}
+
+.btn-primary:hover {
+
+background: #45a049;
+
+transform: translateY(-2px);
+
+}
+
+.btn-secondary {
+
+background: #2196F3;
+
+color: white;
+
+}
+
+.btn-secondary:hover {
+
+background: #0b7dda;
+
+transform: translateY(-2px);
+
+}
+
+.btn-danger {
+
+background: #f44336;
+
+color: white;
+
+}
+
+.btn-danger:hover {
+
+background: #da190b;
+
+transform: translateY(-2px);
+
+}
+
+.process-input {
+
+background: rgba(255, 255, 255, 0.1);
+
+padding: 20px;
+
+border-radius: 10px;
+
+margin-bottom: 20px;
+
+backdrop-filter: blur(10px);
+
+}
+
+.process-input h2 {
+
+margin-bottom: 15px;
+
+}
+
+.process-form {
+
+display: grid;
+
+grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+
+gap: 10px;
+
+margin-bottom: 15px;
+
+}
+
+.process-form input {
+
+padding: 10px;
+
+border: none;
+
+border-radius: 5px;
+
+}
+
+.process-list {
+
+background: rgba(0, 0, 0, 0.2);
+
+padding: 15px;
+
+border-radius: 5px;
+
+margin-top: 15px;
+
+}
+
+.process-item {
+
+background: rgba(255, 255, 255, 0.1);
+
+padding: 10px;
+
+margin-bottom: 10px;
+
+border-radius: 5px;
+
+display: flex;
+
+justify-content: space-between;
+
+align-items: center;
+
+}
+
+.results {
+
+background: rgba(255, 255, 255, 0.1);
+
+padding: 20px;
+
+border-radius: 10px;
+
+margin-bottom: 20px;
+
+backdrop-filter: blur(10px);
+
+}
+
+.metrics {
+
+display: grid;
+
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+
+gap: 15px;
+
+margin-bottom: 20px;
+
+}
+
+.metric-card {
+
+background: rgba(255, 255, 255, 0.1);
+
+padding: 20px;
+
+border-radius: 10px;
+
+text-align: center;
+
+}
+
+.metric-card h3 {
+
+font-size: 1em;
+
+margin-bottom: 10px;
+
+color: #b3d4fc;
+
+}
+
+.metric-card .value {
+
+font-size: 2em;
+
+font-weight: bold;
+
+color: #4CAF50;
+
+}
+
+.gantt-chart {
+
+background: rgba(0, 0, 0, 0.3);
+
+padding: 20px;
+
+border-radius: 10px;
+
+overflow-x: auto;
+
+margin-bottom: 20px;
+
+}
+
+.gantt-container {
+
+display: flex;
+
+min-height: 60px;
+
+position: relative;
+
+margin-bottom: 30px;
+
+}
+
+.gantt-block {
+
+display: flex;
+
+align-items: center;
+
+justify-content: center;
+
+color: white;
+
+font-weight: bold;
+
+border: 2px solid rgba(255, 255, 255, 0.3);
+
+position: relative;
+
+transition: all 0.3s;
+
+}
+
+.gantt-block:hover {
+
+transform: translateY(-5px);
+
+box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+
+}
+
+.gantt-time {
+
+position: absolute;
+
+bottom: -25px;
+
+font-size: 0.8em;
+
+color: #b3d4fc;
+
+}
+
+.process-table {
+
+width: 100%;
+
+border-collapse: collapse;
+
+margin-top: 20px;
+
+}
+
+.process-table th,
+
+.process-table td {
+
+padding: 12px;
+
+text-align: left;
+
+border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+}
+
+.process-table th {
+
+background: rgba(255, 255, 255, 0.1);
+
+font-weight: bold;
+
+}
+
+.process-table tr:hover {
+
+background: rgba(255, 255, 255, 0.05);
+
+}
+
+.hidden {
+
+display: none;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+
+<h1>        OS Resource Allocation Simulator</h1>
+
+<p>Visualize CPU Scheduling Algorithms</p>
+
+</div>
+
+<div class="controls">
+
+<div class="control-group">
+
+<label>Scheduling Algorithm:</label>
+
+<select id="algorithm">
+
+<option value="0">First Come First Serve (FCFS)</option>
+
+<option value="1">Shortest Job First (SJF)</option>
+
+<option value="2">Priority Scheduling</option>
+
+<option value="3">Round Robin (RR)</option>
+
+</select>
+
+</div>
+
+<div class="control-group" id="quantumGroup" class="hidden">
+
+<label>Time Quantum:</label>
+
+<input type="number" id="quantum" value="2" min="1">
+
+</div>
+
+<div class="buttons">
+
+<button class="btn-primary" onclick="simulate()">▶ Simulate</button>
+
+<button class="btn-secondary" onclick="reset()">      Reset</button>
+
+</div>
+
+</div>
+
+<div class="process-input">
+
+<h2>Add Processes</h2>
+
+<div class="process-form">
+
+<input type="text" id="pname" placeholder="Name (e.g., P1)" value="P1">
+
+<input type="number" id="arrival" placeholder="Arrival Time" value="0"
+min="0">
+
+<input type="number" id="burst" placeholder="Burst Time" value="5"
+min="1">
+
+<input type="number" id="priority" placeholder="Priority" value="1"
+min="1">
+
+<button class="btn-secondary" onclick="addProcess()">       Add
+Process</button>
+
+</div>
+
+<div class="process-list" id="processList">
+
+<h3>Current Processes:</h3>
+
+<div id="processes"></div>
+
+</div>
+
+</div>
+
+<div class="results" id="results" style="display: none;">
+
+<h2>Simulation Results</h2>
+
+<div class="metrics">
+
+<div class="metric-card">
+
+<h3>Average Waiting Time</h3>
+
+<div class="value" id="avgWait">0.00</div>
+
+</div>
+
+<div class="metric-card">
+
+<h3>Average Turnaround Time</h3>
+
+<div class="value" id="avgTurnaround">0.00</div>
+
+</div>
+
+<div class="metric-card">
+
+<h3>Total Processes</h3>
+
+<div class="value" id="totalProcesses">0</div>
+
+</div>
+
+</div>
+
+<h3>Gantt Chart</h3>
+
+<div class="gantt-chart">
+
+<div class="gantt-container" id="ganttChart"></div>
+
+</div>
+
+<h3>Process Details</h3>
+
+<table class="process-table">
+
+<thead>
+
+<tr>
+
+<th>Process</th>
+
+<th>Arrival Time</th>
+
+<th>Burst Time</th>
+
+<th>Priority</th>
+
+<th>Completion Time</th>
+
+<th>Turnaround Time</th>
+
+<th>Waiting Time</th>
+
+</tr>
+
+</thead>
+
+<tbody id="processTableBody"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+let processes = [
+
+{ id: 1, name: 'P1', arrival: 0, burst: 5, priority: 2 },
+
+{ id: 2, name: 'P2', arrival: 1, burst: 3, priority: 1 },
+
+{ id: 3, name: 'P3', arrival: 2, burst: 8, priority: 3 }
+
+];
+
+let nextId = 4;
+
+// Show/hide quantum input based on algorithm
+
+document.getElementById('algorithm').addEventListener('change', function()
+{
+
+const quantumGroup = document.getElementById('quantumGroup');
+
+if (this.value === '3') {
+
+quantumGroup.style.display = 'block';
+
+} else {
+
+quantumGroup.style.display = 'none';
+
+}
+
+});
+
+function addProcess() {
+
+const name = document.getElementById('pname').value;
+
+const arrival = parseInt(document.getElementById('arrival').value);
+
+const burst = parseInt(document.getElementById('burst').value);
+
+const priority = parseInt(document.getElementById('priority').value);
+
+if (!name || isNaN(arrival) || isNaN(burst) || isNaN(priority)) {
+
+alert('Please fill all fields correctly');
+
+return;
+
+}
+
+processes.push({
+
+id: nextId++,
+
+name: name,
+
+arrival: arrival,
+
+burst: burst,
+
+priority: priority
+
+});
+
+displayProcesses();
+
+// Clear inputs and set new defaults
+
+document.getElementById('pname').value = 'P' + nextId;
+
+document.getElementById('arrival').value = arrival + 1;
+
+document.getElementById('burst').value = 5;
+
+}
+
+function removeProcess(id) {
+
+processes = processes.filter(p => p.id !== id);
+
+displayProcesses();
+
+}
+
+function displayProcesses() {
+
+const container = document.getElementById('processes');
+
+container.innerHTML = '';
+
+processes.forEach(p => {
+
+const div = document.createElement('div');
+
+div.className = 'process-item';
+
+div.innerHTML = `
+
+<span><strong>${p.name}</strong> - Arrival: ${p.arrival}, Burst:
+${p.burst}, Priority: ${p.priority}</span>
+
+<button class="btn-danger" onclick="removeProcess(${p.id})">
+Remove</button>
+
+`;
+
+container.appendChild(div);
+
+});
+
+}
+
+function simulate() {
+
+if (processes.length === 0) {
+
+alert('Please add at least one process');
+
+return;
+
+}
+
+const algorithm = parseInt(document.getElementById('algorithm').value);
+
+const quantum = parseInt(document.getElementById('quantum').value) || 2;
+
+// Clone processes for simulation
+
+let simProcesses = processes.map(p => ({
+
+...p,
+
+remaining: p.burst,
+
+completion: 0,
+
+waiting: 0,
+
+turnaround: 0,
+
+start: -1,
+
+completed: false
+
+}));
+
+let gantt = [];
+
+let time = 0;
+
+// Simulate based on algorithm
+
+if (algorithm === 3) {
+
+// Round Robin
+
+let queue = [];
+
+let visited = new Set();
+
+while (simProcesses.some(p => !p.completed)) {
+
+// Add arrived processes
+
+simProcesses.forEach(p => {
+
+if (p.arrival <= time && !p.completed && !visited.has(p.id)) {
+
+queue.push(p);
+
+visited.add(p.id);
+
+}
+
+});
+
+if (queue.length === 0) {
+
+time++;
+
+continue;
+
+}
+
+let current = queue.shift();
+
+visited.delete(current.id);
+
+if (current.start === -1) current.start = time;
+
+let execTime = Math.min(quantum, current.remaining);
+
+gantt.push({ process: current.name, start: time, end: time + execTime });
+
+time += execTime;
+
+current.remaining -= execTime;
+
+// Add newly arrived processes
+
+simProcesses.forEach(p => {
+
+if (p.arrival < time && p.arrival >= (time - execTime) && !p.completed &&
+p.id !== current.id && !visited.has(p.id)) {
+
+queue.push(p);
+
+visited.add(p.id);
+
+}
+
+});
+
+if (current.remaining > 0) {
+
+queue.push(current);
+
+visited.add(current.id);
+
+} else {
+
+current.completed = true;
+
+current.completion = time;
+
+}
+
+}
+
+} else {
+
+// FCFS, SJF, Priority
+
+while (simProcesses.some(p => !p.completed)) {
+
+let ready = simProcesses.filter(p => p.arrival <= time && !p.completed);
+
+if (ready.length === 0) {
+
+time++;
+
+continue;
+
+}
+
+let next;
+
+if (algorithm === 0) {
+
+next = ready.reduce((a, b) => a.arrival < b.arrival ? a : b);
+
+} else if (algorithm === 1) {
+
+next = ready.reduce((a, b) => a.remaining < b.remaining ? a : b);
+
+} else {
+
+next = ready.reduce((a, b) => a.priority < b.priority ? a : b);
+
+}
+
+if (next.start === -1) next.start = time;
+
+gantt.push({ process: next.name, start: time, end: time + next.remaining });
+
+time += next.remaining;
+
+next.remaining = 0;
+
+next.completed = true;
+
+next.completion = time;
+
+}
+
+}
+
+// Calculate times
+
+simProcesses.forEach(p => {
+
+p.turnaround = p.completion - p.arrival;
+
+p.waiting = p.turnaround - p.burst;
+
+});
+
+displayResults(simProcesses, gantt);
+
+}
+
+function displayResults(simProcesses, gantt) {
+
+document.getElementById('results').style.display = 'block';
+
+// Calculate metrics
+
+let avgWait = simProcesses.reduce((sum, p) => sum + p.waiting, 0) /
+simProcesses.length;
+
+let avgTurnaround = simProcesses.reduce((sum, p) => sum + p.turnaround,
+0) / simProcesses.length;
+
+document.getElementById('avgWait').textContent = avgWait.toFixed(2);
+
+document.getElementById('avgTurnaround').textContent =
+avgTurnaround.toFixed(2);
+
+document.getElementById('totalProcesses').textContent =
+simProcesses.length;
+
+// Display Gantt chart
+
+const ganttContainer = document.getElementById('ganttChart');
+
+ganttContainer.innerHTML = '';
+
+const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8',
+'#F7DC6F', '#BB8FCE'];
+
+const processColors = {};
+
+processes.forEach((p, i) => {
+
+processColors[p.name] = colors[i % colors.length];
+
+});
+
+gantt.forEach((g, i) => {
+
+const block = document.createElement('div');
+
+block.className = 'gantt-block';
+
+const duration = g.end - g.start;
+
+block.style.width = (duration * 40) + 'px';
+
+block.style.backgroundColor = processColors[g.process];
+
+block.textContent = g.process;
+
+const startTime = document.createElement('div');
+
+startTime.className = 'gantt-time';
+
+startTime.textContent = g.start;
+
+startTime.style.left = '0';
+
+block.appendChild(startTime);
+
+if (i === gantt.length - 1) {
+
+const endTime = document.createElement('div');
+
+endTime.className = 'gantt-time';
+
+endTime.textContent = g.end;
+
+endTime.style.right = '0';
+
+block.appendChild(endTime);
+
+}
+
+ganttContainer.appendChild(block);
+
+});
+
+// Display process table
+
+const tbody = document.getElementById('processTableBody');
+
+tbody.innerHTML = '';
+
+simProcesses.forEach(p => {
+
+const row = document.createElement('tr');
+
+row.innerHTML = `
+
+<td>${p.name}</td>
+
+<td>${p.arrival}</td>
+
+<td>${p.burst}</td>
+
+<td>${p.priority}</td>
+
+<td>${p.completion}</td>
+
+<td>${p.turnaround}</td>
+
+<td>${p.waiting}</td>
+
+`;
+
+tbody.appendChild(row);
+
+});
+
+// Scroll to results
+
+document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+
+}
+
+function reset() {
+
+processes = [
+
+{ id: 1, name: 'P1', arrival: 0, burst: 5, priority: 2 },
+
+{ id: 2, name: 'P2', arrival: 1, burst: 3, priority: 1 },
+
+{ id: 3, name: 'P3', arrival: 2, burst: 8, priority: 3 }
+
+];
+
+nextId = 4;
+
+displayProcesses();
+
+document.getElementById('results').style.display = 'none';
+
+document.getElementById('pname').value = 'P4';
+
+document.getElementById('arrival').value = 0;
+
+document.getElementById('burst').value = 5;
+
+document.getElementById('priority').value = 1;
+
+}
+
+// Initialize
+
+displayProcesses();
+
+</script>
+
+</body>
+
+</html>
