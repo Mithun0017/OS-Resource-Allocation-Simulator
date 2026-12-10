@@ -56,8 +56,6 @@ It runs entirely client-side: no server, no build step, no installs. Open `os_re
 
 ## 🖼️ Screenshots
 
-> Replace these placeholders with your own screenshots (e.g. in a `/screenshots` folder).
-
 | FCFS Output | SJF Output |
 |:---:|:---:|
 | ![Input](screenshots/1.png) | ![FCFS](screenshots/2.png) |
